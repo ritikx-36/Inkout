@@ -1,0 +1,184 @@
+/* css/privacy.css
+   Content styles for privacy.html. Reuses the design tokens and shared
+   classes (.paper, .eyebrow, .lede, .tool-btn) from style.css — this file
+   only adds the prose/table/list elements that page needs and nothing
+   else does. */
+
+.privacy-main {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  padding: 36px 24px 80px;
+}
+
+.privacy-page {
+  max-width: 720px;
+  width: 100%;
+  padding: 48px;
+}
+
+@media (max-width: 640px) {
+  .privacy-page { padding: 28px 20px; }
+}
+
+.pv-section {
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+}
+
+.pv-section h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  margin: 0 0 14px;
+}
+
+.pv-section p {
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  margin: 0 0 14px;
+}
+
+.pv-section p:last-child { margin-bottom: 0; }
+
+.pv-section code {
+  font-family: var(--font-display);
+  font-size: 0.92em;
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 0.1em 0.4em;
+  border-radius: 3px;
+}
+
+/* -------------------------------------------------------------------- */
+/* Table — "what loads"                                                  */
+/* -------------------------------------------------------------------- */
+
+.pv-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 18px;
+  font-size: 13.5px;
+}
+
+.pv-table th {
+  text-align: left;
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  padding: 0 10px 8px 0;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.pv-table td {
+  padding: 10px 10px 10px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink-soft);
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+.pv-table tr:last-child td { border-bottom: none; }
+
+/* -------------------------------------------------------------------- */
+/* Checklist — "what never happens"                                      */
+/* -------------------------------------------------------------------- */
+
+.pv-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pv-checklist li {
+  position: relative;
+  padding-left: 26px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+.pv-checklist li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.pv-checklist li::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 9.5px;
+  width: 7px;
+  height: 3.5px;
+  border-left: 1.5px solid var(--accent);
+  border-bottom: 1.5px solid var(--accent);
+  transform: rotate(-45deg);
+}
+
+/* -------------------------------------------------------------------- */
+/* Numbered steps — pipeline / verification                              */
+/* -------------------------------------------------------------------- */
+
+.pv-steps {
+  list-style: none;
+  counter-reset: pv-step;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pv-steps li {
+  counter-increment: pv-step;
+  position: relative;
+  padding-left: 34px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+.pv-steps li::before {
+  content: counter(pv-step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--surface);
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pv-steps li strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.pv-note {
+  font-size: 13px !important;
+  color: var(--ink-faint) !important;
+  font-style: italic;
+}

@@ -1,0 +1,1613 @@
+/* ==========================================================================
+   InkOut — design system  v3.0
+   Paper-and-ink theme · light + dark · zero external dependencies
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Design tokens
+   -------------------------------------------------------------------------- */
+
+:root {
+  /* Surfaces */
+  --bg:             #ECEAE4;
+  --surface:        #F5F3EE;
+  --surface-raised: #FFFFFF;
+
+  /* Text */
+  --ink:       #151312;
+  --ink-soft:  #3A3530;
+  --ink-faint: #A8A39C;
+
+  /* Accent — sealing-wax red */
+  --accent:      #8A1F11;
+  --accent-soft: rgba(138, 31, 17, 0.07);
+  --accent-mid:  rgba(138, 31, 17, 0.15);
+
+  /* Structure */
+  --border:        rgba(21, 19, 18, 0.10);
+  --border-strong: rgba(21, 19, 18, 0.18);
+  --dot-color:     rgba(21, 19, 18, 0.05);
+
+  /* Shadows */
+  --shadow-sm:    0 1px 2px rgba(21, 19, 18, 0.05);
+  --shadow-paper: 0 1px 0 rgba(21, 19, 18, 0.03),
+                  0 4px 12px rgba(21, 19, 18, 0.07),
+                  0 8px 24px rgba(21, 19, 18, 0.05);
+  --shadow-lg:    0 2px 4px rgba(21, 19, 18, 0.04),
+                  0 12px 32px rgba(21, 19, 18, 0.12),
+                  0 24px 56px rgba(21, 19, 18, 0.08);
+
+  /* Typography */
+  --font-display: 'IBM Plex Mono', 'SFMono-Regular', monospace;
+  --font-body:    'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Geometry */
+  --radius:    2px;
+  --radius-lg: 7px;
+
+  /* Easing */
+  --ease:        cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Dark mode overrides */
+[data-theme="dark"] {
+  --bg:             #0C0B0A;
+  --surface:        #151412;
+  --surface-raised: #1E1C19;
+
+  --ink:       #EAE8E4;
+  --ink-soft:  #9A958E;
+  --ink-faint: #3E3A36;
+
+  --accent:      #C13820;
+  --accent-soft: rgba(193, 56, 32, 0.10);
+  --accent-mid:  rgba(193, 56, 32, 0.18);
+
+  --border:        rgba(234, 232, 228, 0.08);
+  --border-strong: rgba(234, 232, 228, 0.14);
+  --dot-color:     rgba(234, 232, 228, 0.035);
+
+  --shadow-sm:    0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-paper: 0 1px 0 rgba(0, 0, 0, 0.4),
+                  0 4px 12px rgba(0, 0, 0, 0.4),
+                  0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-lg:    0 2px 4px rgba(0, 0, 0, 0.35),
+                  0 12px 32px rgba(0, 0, 0, 0.55),
+                  0 24px 56px rgba(0, 0, 0, 0.4);
+}
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body { height: 100%; margin: 0; }
+
+html {
+  color-scheme: light dark;
+}
+
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(circle at 1px 1px, var(--dot-color) 1px, transparent 0);
+  background-size: 22px 22px;
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  /* Smooth theme transition — keeps color changes from flashing */
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Apply smooth color transitions to all major UI surfaces */
+.topbar, .paper, .toolbar, .tool-btn, .dropzone,
+.selection-bar, .toast, .modal-card, .upload-error,
+.theme-toggle, .download-btn {
+  transition-property: background-color, border-color, color, box-shadow;
+  transition-duration: 0.25s;
+  transition-timing-function: ease;
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Scrollbars (webkit)
+   -------------------------------------------------------------------------- */
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--ink-faint);
+  border-radius: 3px;
+  transition: background 0.15s ease;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--ink-soft); }
+
+/* --------------------------------------------------------------------------
+   Focus
+   -------------------------------------------------------------------------- */
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+
+/* Screen-reader-only content: visually hidden but still announced.
+   Standard clip-based technique (display:none would hide it from AT too). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skip link: hidden until focused, then jumps above everything else so
+   keyboard users can bypass the header without tabbing through it. */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 12px;
+  z-index: 10000;
+  background: var(--ink);
+  color: var(--surface);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   Keyframe library
+   -------------------------------------------------------------------------- */
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes screenEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-6px); }
+}
+
+@keyframes selectionEnter {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* --------------------------------------------------------------------------
+   Top bar
+   -------------------------------------------------------------------------- */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 28px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-mark {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  background: var(--ink);
+  clip-path: polygon(3% 8%, 96% 0%, 100% 92%, 5% 100%);
+  transition: background-color 0.25s ease;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 16.5px;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  transition: color 0.25s ease;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-tagline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  color: var(--ink-faint);
+  letter-spacing: 0.01em;
+  transition: color 0.25s ease;
+}
+
+/* Theme toggle button */
+.theme-toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  color: var(--ink-faint);
+}
+
+.theme-toggle:hover {
+  color: var(--ink);
+  border-color: var(--border-strong);
+  background: var(--accent-soft);
+}
+
+.theme-toggle:active { transform: scale(0.91); }
+
+.theme-toggle svg {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  transition: opacity 0.22s ease, transform 0.28s var(--ease);
+}
+
+/* Sun: visible in light mode, hides in dark */
+.icon-sun  { opacity: 1; transform: scale(1) rotate(0deg); }
+.icon-moon { opacity: 0; transform: scale(0.55) rotate(-40deg); }
+
+[data-theme="dark"] .icon-sun  { opacity: 0; transform: scale(0.55) rotate(40deg); }
+[data-theme="dark"] .icon-moon { opacity: 1; transform: scale(1)    rotate(0deg); }
+
+/* --------------------------------------------------------------------------
+   Layout shell
+   -------------------------------------------------------------------------- */
+
+main {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 36px 24px 60px;
+  overflow-x: hidden;
+}
+
+.screen { width: 100%; }
+.screen.hidden { display: none; }
+
+.screen.is-entering {
+  animation: screenEnter 0.22s var(--ease) both;
+}
+
+/* "Paper" surface card */
+.paper {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-paper);
+  border: 1px solid var(--border);
+}
+
+/* --------------------------------------------------------------------------
+   Typography
+   -------------------------------------------------------------------------- */
+
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 16px;
+  transition: color 0.25s ease;
+}
+
+h1 {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin: 0 0 18px;
+  transition: color 0.25s ease;
+}
+
+.lede {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  max-width: 48ch;
+  margin: 0 0 32px;
+  transition: color 0.25s ease;
+}
+
+/* --------------------------------------------------------------------------
+   Upload screen
+   -------------------------------------------------------------------------- */
+
+.upload-panel {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 48px;
+}
+
+/* --------------------------------------------------------------------------
+   Recent activity (Phase 8) — metadata-only history, see privacy note in
+   the markup and in RecentActivity's header comment in js/main.js.
+   -------------------------------------------------------------------------- */
+
+.recent-panel.hidden { display: none; }
+
+.recent-panel {
+  max-width: 560px;
+  margin: 20px auto 0;
+  padding: 22px 28px 24px;
+}
+
+.recent-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.recent-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.recent-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.recent-item:last-child { border-bottom: none; }
+
+.recent-item-name {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-item-meta {
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-size: 11px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.recent-note {
+  margin: 14px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.dropzone {
+  position: relative;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 40px 24px 36px;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.2s var(--ease);
+}
+
+.dropzone:hover,
+.dropzone:focus-visible,
+.dropzone.is-over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: scale(1.015);
+}
+
+.dropzone-icon {
+  color: var(--ink-faint);
+  margin-bottom: 14px;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  transition: color 0.15s ease;
+  animation: float 4.5s ease-in-out infinite;
+}
+
+.dropzone:hover .dropzone-icon,
+.dropzone:focus-visible .dropzone-icon,
+.dropzone.is-over .dropzone-icon {
+  color: var(--accent);
+  animation-play-state: paused;
+}
+
+/* Loading state: hide icon, show spinner */
+.dropzone.is-loading {
+  cursor: wait;
+  pointer-events: none;
+}
+.dropzone.is-loading .dropzone-icon {
+  display: none;
+}
+.dropzone.is-loading::before {
+  content: '';
+  display: block;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+  margin: 0 auto 16px;
+}
+
+.dropzone-text {
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--ink);
+  margin: 4px 0 4px;
+  transition: color 0.25s ease;
+}
+
+.dropzone-sub {
+  font-size: 13px;
+  color: var(--ink-faint);
+  margin: 0;
+  transition: color 0.25s ease;
+}
+
+.upload-error {
+  font-family: var(--font-display);
+  font-size: 12px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-mid);
+  border-radius: var(--radius-lg);
+  padding: 10px 14px;
+  margin: 16px 0 0;
+  line-height: 1.55;
+  animation: screenEnter 0.15s var(--ease) both;
+}
+
+.upload-error.hidden { display: none; }
+
+.privacy-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-faint);
+  margin: 28px 0 0;
+  line-height: 1.6;
+  transition: color 0.25s ease;
+}
+
+.privacy-dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  transition: background-color 0.25s ease;
+}
+
+/* --------------------------------------------------------------------------
+   Editor screen layout
+   -------------------------------------------------------------------------- */
+
+.editor-layout {
+  /* Phase 4: fills full height as a flex column */
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* actual sizing handled by Phase 4 rules below */
+}
+
+/* --------------------------------------------------------------------------
+   Toolbar
+   -------------------------------------------------------------------------- */
+
+.toolbar {
+  position: relative;          /* for absolute export-progress-wrap */
+  display: flex;
+  align-items: center;
+  /* Phase 4: groups fill left→right; export group uses margin-left:auto */
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 9px 14px;
+  flex-wrap: wrap;
+  overflow: hidden;            /* clip the progress bar to border-radius */
+  flex-shrink: 0;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.toolbar-group--pager {
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  transition: color 0.25s ease;
+}
+
+.toolbar-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--border);
+  margin: 0 2px;
+  flex-shrink: 0;
+  transition: background-color 0.25s ease;
+}
+
+.page-indicator {
+  padding: 0 4px;
+}
+
+/* --------------------------------------------------------------------------
+   Toolbar file info (Phase 8) — name / size / page count
+   -------------------------------------------------------------------------- */
+
+.toolbar-fileinfo[aria-hidden="true"] { display: none; }
+
+.toolbar-fileinfo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.fileinfo-name {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.fileinfo-sep { opacity: 0.5; }
+.fileinfo-stat { white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .toolbar-fileinfo { display: none !important; }
+}
+
+
+.page-input {
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-strong);
+  border-radius: 0;
+  width: 3.5ch;
+  text-align: center;
+  padding: 0 1px 2px;
+  font-feature-settings: "tnum";
+  -moz-appearance: textfield;
+  appearance: textfield;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.page-input::-webkit-outer-spin-button,
+.page-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+.page-input:focus {
+  outline: none;
+  border-bottom-color: var(--accent);
+  color: var(--ink);
+}
+
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+
+.tool-btn {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+  transition: border-color 0.12s ease, color 0.12s ease,
+              background 0.12s ease, transform 0.1s ease,
+              opacity 0.15s ease;
+}
+
+.tool-btn:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  color: var(--ink);
+  background: var(--accent-soft);
+}
+
+.tool-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.tool-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.tool-btn--icon {
+  padding: 6px 10px;
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* Key badge inside buttons */
+.tool-key {
+  font-size: 9.5px;
+  color: var(--ink-faint);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1px 4px 0;
+  line-height: 1.6;
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+/* Warn variant — destructive actions */
+.tool-btn--warn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Accent variant — primary action */
+.tool-btn--accent {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+  letter-spacing: 0.015em;
+}
+
+.tool-btn--accent:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--surface);
+}
+
+/* --------------------------------------------------------------------------
+   Export progress bar (absolute strip at bottom of toolbar)
+   -------------------------------------------------------------------------- */
+
+.export-progress-wrap {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: transparent;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.export-progress-wrap.is-active { opacity: 1; }
+
+.export-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  width: 0%;
+  transition: width 0.35s ease;
+}
+
+/* --------------------------------------------------------------------------
+   Canvas stage
+   -------------------------------------------------------------------------- */
+
+.canvas-stage {
+  display: flex;
+  flex-direction: column;
+  /* Phase 4: children size to their intrinsic width (not stretched) */
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.canvas-frame {
+  position: relative;
+  padding: 4px;
+  /* Phase 4: no internal scrolling — canvas-scroll-area handles it */
+  overflow: visible;
+  align-self: flex-start;
+  flex-shrink: 0;
+}
+
+#pdf-canvas,
+#overlay-canvas {
+  display: block;
+  /* Phase 4: ZoomManager sets explicit width/height via style attribute.
+     max-width/height:auto would fight with ZoomManager — remove them. */
+  transition: opacity 0.18s ease;
+}
+
+#overlay-canvas {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  cursor: crosshair;
+}
+
+/* Loading: hide canvases, show spinner ring */
+.canvas-frame.is-loading #pdf-canvas,
+.canvas-frame.is-loading #overlay-canvas {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.canvas-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 26px;
+  height: 26px;
+  border: 2.5px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.canvas-frame.is-loading::after { opacity: 1; }
+
+/* Hint row + redaction count */
+.canvas-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.canvas-hint {
+  font-size: 11.5px;
+  color: var(--ink-faint);
+  margin: 0;
+  flex: 1;
+  transition: color 0.25s ease;
+}
+
+.redaction-count {
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  color: var(--accent);
+  margin: 0;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-feature-settings: "tnum";
+  transition: color 0.25s ease;
+}
+
+/* --------------------------------------------------------------------------
+   Selection bar
+   -------------------------------------------------------------------------- */
+
+.selection-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-paper);
+  animation: selectionEnter 0.2s var(--ease-spring) both;
+}
+
+.selection-bar.hidden { display: none; }
+
+.selection-label {
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  transition: color 0.25s ease;
+}
+
+.selection-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Toast notifications
+   -------------------------------------------------------------------------- */
+
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px 14px;
+  min-width: 240px;
+  max-width: 320px;
+  border-radius: var(--radius-lg);
+  font-family: var(--font-display);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  position: relative;
+  overflow: hidden;
+  pointer-events: all;
+
+  /* Entry state */
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.toast-dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-top: 4px;
+}
+
+.toast--success .toast-dot { background: #22863a; }
+.toast--error   .toast-dot { background: var(--accent); }
+.toast--info    .toast-dot { background: var(--ink-faint); }
+
+.toast-message {
+  flex: 1;
+  color: var(--ink-soft);
+}
+
+.toast-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--ink-faint);
+  font-size: 15px;
+  line-height: 1;
+  padding: 0;
+  flex-shrink: 0;
+  margin-top: 1px;
+  transition: color 0.12s ease;
+}
+
+.toast-close:hover { color: var(--ink); }
+
+/* Auto-drain progress line at bottom of toast */
+.toast-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--ink-faint);
+  width: 100%;
+}
+
+.toast--success .toast-progress { background: #22863a; }
+.toast--error   .toast-progress { background: var(--accent); }
+
+/* --------------------------------------------------------------------------
+   Modal
+   -------------------------------------------------------------------------- */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0);
+  backdrop-filter: blur(0px) saturate(100%);
+  transition: background 0.22s ease, backdrop-filter 0.22s ease;
+}
+
+.modal-overlay.is-visible {
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(5px) saturate(80%);
+}
+
+.modal-card {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 28px;
+  max-width: 400px;
+  width: 100%;
+  opacity: 0;
+  transform: scale(0.94) translateY(8px);
+  transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
+}
+
+.modal-overlay.is-visible .modal-card {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+.modal-title {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 15.5px;
+  color: var(--ink);
+  margin: 0 0 10px;
+  transition: color 0.25s ease;
+}
+
+.modal-body {
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin: 0 0 24px;
+  line-height: 1.65;
+  transition: color 0.25s ease;
+}
+
+.modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* --------------------------------------------------------------------------
+   Export screen
+   -------------------------------------------------------------------------- */
+
+.export-panel {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 48px;
+}
+
+/* --------------------------------------------------------------------------
+   Export stats + filename customization (Phase 8)
+   -------------------------------------------------------------------------- */
+
+.export-stats {
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  margin: -8px 0 22px;
+}
+
+.export-filename-row {
+  margin-bottom: 26px;
+}
+
+.export-filename-label {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 7px;
+}
+
+.export-filename-input-wrap {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: border-color 0.12s ease;
+}
+
+.export-filename-input-wrap:focus-within {
+  border-color: var(--accent);
+}
+
+.export-filename-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--ink);
+  padding: 10px 2px 10px 12px;
+}
+
+.export-filename-input:focus {
+  outline: none;
+}
+
+.export-filename-ext {
+  font-family: var(--font-display);
+  font-size: 13px;
+  color: var(--ink-soft);
+  padding: 10px 12px 10px 0;
+  user-select: none;
+}
+
+.export-filename-hint {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
+.export-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.download-btn {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 0.015em;
+  color: var(--surface);
+  background: var(--ink);
+  border-radius: var(--radius);
+  padding: 12px 22px;
+  text-decoration: none;
+  user-select: none;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.download-btn:hover  { background: var(--accent); }
+.download-btn:active { transform: scale(0.96); }
+
+.link-btn {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--ink-soft);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 0;
+  transition: color 0.15s ease;
+}
+
+.link-btn:hover { color: var(--ink); }
+
+/* --------------------------------------------------------------------------
+   Mobile — 640 px breakpoint
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  main { padding: 20px 14px 48px; }
+
+  .topbar { padding: 12px 16px; }
+  .brand-tagline { display: none; }
+
+  .upload-panel, .export-panel { padding: 28px 22px; }
+
+  .toolbar {
+    gap: 8px;
+    padding: 8px 12px;
+    row-gap: 8px;
+  }
+
+  /* Pager full-width, centered, on its own row above other groups */
+  .toolbar-group--pager {
+    order: -1;
+    width: 100%;
+    justify-content: center;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+
+  .canvas-meta { flex-direction: column; align-items: flex-start; gap: 3px; }
+
+  .selection-bar { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .selection-actions { width: 100%; }
+  .selection-actions .tool-btn { flex: 1; justify-content: center; }
+
+  .toast-container {
+    bottom: 16px;
+    right: 16px;
+    left: 16px;
+  }
+  .toast { min-width: 0; max-width: 100%; }
+
+  .modal-card { padding: 22px 18px; }
+}
+
+/* --------------------------------------------------------------------------
+   Mobile — 480 px — hide key badges to save space
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 480px) {
+  .tool-key { display: none; }
+}
+
+/* ==========================================================================
+   Phase 4 — Two-panel editor layout, thumbnails, zoom, fullscreen
+   ========================================================================== */
+
+/* When the editor screen is visible, main stretches to fill the viewport
+   and removes its own padding (editor-layout handles padding internally).
+   Driven by a JS-toggled class on <body> (set in main.js's showScreen())
+   rather than the CSS :has() selector, so this works on browsers that
+   predate :has() support (Firefox <121, Safari <15.4). */
+body.is-editor-screen main {
+  padding: 0;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+/* Editor screen fills all of main's height as a flex column */
+#screen-editor:not(.hidden) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Editor layout: flex column filling the screen */
+.editor-layout {
+  flex: 1;
+  padding: 12px;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Editor body: thumbnail strip left, canvas scroll area right */
+.editor-body {
+  flex: 1;
+  display: flex;
+  gap: 10px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Zoom label — tabular numbers, no text select */
+.zoom-label {
+  font-family: var(--font-display);
+  font-size: 12px;
+  color: var(--ink-soft);
+  min-width: 4.5ch;
+  text-align: center;
+  font-feature-settings: "tnum";
+  user-select: none;
+  pointer-events: none;
+  transition: color 0.25s ease;
+}
+
+/* Page separator: 1 of 10 */
+.page-sep {
+  margin: 0 2px;
+  color: var(--ink-faint);
+  transition: color 0.25s ease;
+}
+
+/* Export group pushed to far right */
+.toolbar-group--export {
+  margin-left: auto;
+}
+
+/* --------------------------------------------------------------------------
+   Thumbnail strip
+   -------------------------------------------------------------------------- */
+
+.thumb-strip {
+  width: 180px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-faint) transparent;
+  align-self: stretch;
+}
+
+.thumb-item {
+  cursor: pointer;
+  border-radius: var(--radius);
+  padding: 6px;
+  text-align: center;
+  border: 1px solid transparent;
+  flex-shrink: 0;
+  user-select: none;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.thumb-item:hover {
+  background: var(--accent-soft);
+  border-color: var(--border);
+}
+
+.thumb-item.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.thumb-canvas-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.thumb-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 1px;
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  transition: border-color 0.15s ease;
+  /* Canvas height:auto works here because thumbs are set via style.width */
+}
+
+.thumb-item.is-active .thumb-canvas {
+  border-color: var(--accent);
+}
+
+.thumb-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 500;
+  border-radius: 20px;
+  padding: 1px 5px;
+  min-width: 16px;
+  text-align: center;
+  line-height: 1.6;
+  pointer-events: none;
+  display: none;
+  transition: background-color 0.25s ease;
+}
+
+.thumb-badge.is-visible { display: block; }
+
+.thumb-num {
+  font-family: var(--font-display);
+  font-size: 10px;
+  color: var(--ink-faint);
+  margin-top: 5px;
+  display: block;
+  font-feature-settings: "tnum";
+  transition: color 0.25s ease;
+}
+
+.thumb-item.is-active .thumb-num {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* --------------------------------------------------------------------------
+   Canvas scroll area
+   -------------------------------------------------------------------------- */
+
+.canvas-scroll-area {
+  flex: 1;
+  overflow: auto;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-faint) transparent;
+}
+
+.canvas-stage {
+  /* Override Phase 3: stage is natural-width, not stretched */
+  padding: 16px;
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Fullscreen
+   -------------------------------------------------------------------------- */
+
+#screen-editor:fullscreen {
+  background: var(--bg);
+  padding: 0;
+}
+#screen-editor:fullscreen .editor-layout {
+  height: 100%;
+  padding: 12px;
+}
+
+/* Vendor prefix for older WebKit */
+#screen-editor:-webkit-full-screen {
+  background: var(--bg);
+}
+#screen-editor:-webkit-full-screen .editor-layout {
+  height: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   Search & detect panel (Phase 7)
+   -------------------------------------------------------------------------- */
+
+.search-panel.hidden { display: none; }
+
+.search-panel {
+  width: 320px;
+  flex-shrink: 0;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 14px;
+  gap: 12px;
+}
+
+.search-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.search-patterns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pattern-chip {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
+}
+
+.pattern-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.pattern-chip.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+
+.search-form {
+  display: flex;
+  gap: 6px;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  transition: border-color 0.12s ease;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.search-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-faint);
+  cursor: pointer;
+  user-select: none;
+}
+
+.search-status {
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  color: var(--ink-faint);
+  min-height: 1em;
+}
+
+.search-results {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-faint) transparent;
+}
+
+.search-result-group {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+}
+
+.search-result-group:focus-within {
+  border-color: var(--accent);
+}
+
+.search-result-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.search-result-preview {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  margin-left: 24px;
+  padding: 2px 4px;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--ink-faint);
+  background: none;
+  border: none;
+  border-radius: 3px;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.12s ease, background 0.12s ease;
+}
+
+.search-result-preview:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.search-panel-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.search-select-all {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-faint);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Mobile overrides for Phase 4
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  /* Hide thumbnail strip — not enough screen real estate */
+  .thumb-strip { display: none; }
+
+  .editor-body { gap: 0; }
+  .editor-layout { padding: 8px; gap: 8px; }
+
+  /* Export doesn't need auto margin on mobile — toolbar wraps naturally */
+  .toolbar-group--export { margin-left: 0; }
+
+  /* Tighten pager back to original mobile layout */
+  .toolbar-group--pager {
+    order: -1;
+    width: 100%;
+    justify-content: center;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+
+  /* Canvas scroll area: no extra padding on mobile */
+  .canvas-stage { padding: 8px; }
+
+  .zoom-label { min-width: 3.5ch; }
+
+  /* Search panel: full-width overlay instead of a sidebar column */
+  .search-panel {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    z-index: 40;
+    border-radius: 0;
+  }
+}

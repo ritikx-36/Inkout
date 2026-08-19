@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy &amp; Security — InkOut</title>
+  <meta name="description" content="Exactly how InkOut processes PDFs entirely on your device: every file it loads, what never happens, and how to verify it yourself.">
+  <meta name="theme-color" content="#F5F3EE" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151412"  media="(prefers-color-scheme: dark)">
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <script>
+    (function(){
+      var t = localStorage.getItem('inkout-theme') ||
+        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/privacy.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html" style="text-decoration:none">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-name">InkOut</span>
+  </a>
+  <div class="topbar-right">
+    <a href="index.html" class="tool-btn">← Back to app</a>
+    <button id="btn-theme" class="theme-toggle" aria-label="Toggle dark mode" type="button">
+      <svg class="icon-sun" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <circle cx="8" cy="8" r="2.8" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="8" y1="1" x2="8" y2="2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="8" y1="13.5" x2="8" y2="15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="1" y1="8" x2="2.5" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="13.5" y1="8" x2="15" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="3.1" y1="3.1" x2="4.15" y2="4.15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="11.85" y1="11.85" x2="12.9" y2="12.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="12.9" y1="3.1" x2="11.85" y2="4.15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="4.15" y1="11.85" x2="3.1" y2="12.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M13.5 10.5A5.5 5.5 0 015.5 2.5a5.5 5.5 0 108 8z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main class="privacy-main">
+  <div class="privacy-page paper">
+
+    <p class="eyebrow">Privacy &amp; security</p>
+    <h1>Your files never leave your device.</h1>
+    <p class="lede">
+      That's not a policy promise — it's an architectural fact. InkOut has
+      no server component. There is nothing on the other end of a
+      connection for your PDF to be sent to, because InkOut never opens a
+      connection for it. This page lays out exactly what loads, what
+      never happens, and how to check every claim yourself in under a
+      minute.
+    </p>
+
+    <!-- ==================================================================
+         What loads, and from where
+         ================================================================== -->
+    <section class="pv-section">
+      <h2>What this app actually loads</h2>
+      <p>
+        A handful of files make up the entire app. All of them are static,
+        served from this same origin, fetched once, and cached by the
+        service worker for offline use. None of them are your document.
+      </p>
+
+      <table class="pv-table">
+        <thead>
+          <tr><th>File</th><th>Purpose</th><th>Source</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>index.html</code>, <code>privacy.html</code></td><td>App shell &amp; this page</td><td>Same origin</td></tr>
+          <tr><td><code>css/style.css</code>, <code>css/privacy.css</code></td><td>Visual design</td><td>Same origin</td></tr>
+          <tr><td><code>fonts/*.woff2</code></td><td>IBM Plex Mono / Sans, self-hosted</td><td>Same origin</td></tr>
+          <tr><td><code>js/vendor/pdf.min.js</code>, <code>pdf.worker.min.js</code></td><td>PDF rendering (Mozilla&nbsp;pdf.js)</td><td>Same origin, vendored</td></tr>
+          <tr><td><code>js/vendor/pdf-lib.min.js</code></td><td>Rebuilding the redacted PDF</td><td>Same origin, vendored</td></tr>
+          <tr><td><code>js/pdfRenderer.js</code>, <code>redactionTool.js</code>, <code>exporter.js</code>, <code>main.js</code></td><td>InkOut's own application code</td><td>Same origin</td></tr>
+          <tr><td><code>manifest.json</code>, <code>icons/*.png</code></td><td>Installable app metadata</td><td>Same origin</td></tr>
+          <tr><td><code>sw.js</code></td><td>Offline caching (service worker)</td><td>Same origin</td></tr>
+        </tbody>
+      </table>
+
+      <p>
+        Earlier versions of InkOut loaded pdf.js and pdf-lib from a CDN. As
+        of this version they're vendored directly into <code>js/vendor/</code>
+        and shipped as part of the app — so even that one external request
+        is gone, and the app has zero third-party dependencies at runtime.
+      </p>
+    </section>
+
+    <!-- ==================================================================
+         What never happens
+         ================================================================== -->
+    <section class="pv-section">
+      <h2>What never happens</h2>
+      <ul class="pv-checklist">
+        <li>Your PDF is never passed to <code>fetch()</code>, <code>XMLHttpRequest</code>, a <code>&lt;form&gt;</code>, or any other network API. It's read with the browser's local File API and decoded in memory.</li>
+        <li>No analytics, telemetry, crash reporting, or error-logging service is loaded. Nothing about your usage is sent anywhere.</li>
+        <li>No cookies, no tracking pixels, no third-party scripts.</li>
+        <li>The original page image and the pixels under a redaction box are never uploaded — the box is burned in as a solid, opaque rectangle before the page is ever encoded to an image.</li>
+        <li>Nothing about your file — its name, page count, or content — is written to any server log, because no server ever receives a request that mentions it.</li>
+      </ul>
+    </section>
+
+    <!-- ==================================================================
+         The pipeline
+         ================================================================== -->
+    <section class="pv-section">
+      <h2>How the processing pipeline works</h2>
+      <ol class="pv-steps">
+        <li><strong>Load</strong> — the PDF you pick or drop is read straight into memory as an <code>ArrayBuffer</code> and handed to pdf.js. It never touches disk anywhere but where it already was.</li>
+        <li><strong>Render</strong> — pdf.js draws each page to an on-screen <code>&lt;canvas&gt;</code>, entirely inside your browser's rendering engine.</li>
+        <li><strong>Redact</strong> — the boxes you draw live in memory as plain coordinates. They're painted as a preview on a transparent overlay canvas above the page, not yet part of the image.</li>
+        <li><strong>Flatten</strong> — on export, each box is filled in as a fully opaque black rectangle directly onto the page's raster image, permanently overwriting those pixels.</li>
+        <li><strong>Rebuild</strong> — pdf-lib builds a brand-new PDF out of only those flattened page images. The original PDF's text objects, fonts, and vector paths are never carried into it — there's no hidden text layer left to extract.</li>
+        <li><strong>Download</strong> — the new PDF is assembled into a <code>Blob</code> in memory and offered to you via <code>URL.createObjectURL()</code>. It exists only in your browser tab until you choose to save it.</li>
+      </ol>
+    </section>
+
+    <!-- ==================================================================
+         Verify it yourself
+         ================================================================== -->
+    <section class="pv-section">
+      <h2>Verify it yourself</h2>
+      <p>Don't take the claim on faith. Any of these takes under a minute:</p>
+      <ol class="pv-steps">
+        <li><strong>Watch the network tab.</strong> Open DevTools → Network, clear it, then load and redact a PDF end to end. You'll see the app's own files load once — and nothing after that, no matter how many pages you redact or export.</li>
+        <li><strong>Turn off your network.</strong> Load InkOut once, then go offline (airplane mode, or disconnect Wi-Fi) and reload the page. The app keeps working — upload, redact, and export all function with zero connection, because the service worker is serving everything from cache.</li>
+        <li><strong>Read the source.</strong> Every file is plain, unminified enough to follow — start with <code>js/exporter.js</code>, the module responsible for the actual privacy guarantee: it only ever passes rasterized canvas images to pdf-lib, never the original document.</li>
+      </ol>
+    </section>
+
+    <!-- ==================================================================
+         Offline & installable
+         ================================================================== -->
+    <section class="pv-section">
+      <h2>Offline &amp; installable</h2>
+      <p>
+        InkOut registers a service worker (<code>sw.js</code>) that
+        pre-caches the entire app shell the first time you visit —
+        every HTML, CSS, JS, font, and icon file it needs. After that
+        first visit, InkOut works with no network connection at all.
+      </p>
+      <p>
+        Your browser should offer an "Install" option (in the address
+        bar or browser menu) that adds InkOut as a standalone app on
+        your device, with its own icon, no browser chrome, and full
+        offline support. Installing doesn't change anything about how
+        your files are handled — it's still the same in-browser
+        processing, just launched from your home screen or app list
+        instead of a tab.
+      </p>
+      <p class="pv-note">
+        The service worker only caches InkOut's own static files. It
+        never intercepts, stores, or forwards the PDF you're working
+        on — that file is never requested over the network in the
+        first place, so there's nothing for the service worker to see.
+      </p>
+    </section>
+
+    <!-- ==================================================================
+         What does persist
+         ================================================================== -->
+    <section class="pv-section">
+      <h2>The one thing that is stored locally</h2>
+      <p>
+        Your light/dark theme preference is saved to
+        <code>localStorage</code> under the key <code>inkout-theme</code>,
+        purely so the app doesn't flash the wrong theme on reload. That's
+        the only thing InkOut writes to persistent storage. Your PDF —
+        loaded, in-progress redactions, and exported result — lives only
+        in this tab's memory and is gone the moment you close or reload
+        it, by design: closing the tab is itself a "delete" action.
+      </p>
+    </section>
+
+  </div>
+</main>
+
+<script>
+  (function () {
+    var html = document.documentElement;
+    var btn  = document.getElementById('btn-theme');
+    var KEY  = 'inkout-theme';
+    if (btn) {
+      btn.addEventListener('click', function () {
+        var next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', next);
+        localStorage.setItem(KEY, next);
+      });
+    }
+  })();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function (err) {
+        console.warn('Service worker registration failed:', err);
+      });
+    });
+  }
+</script>
+
+</body>
+</html>
