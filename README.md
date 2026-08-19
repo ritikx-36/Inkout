@@ -21,15 +21,15 @@ So InkOut does something different: it rasterizes every page into an image, burn
 
 It's just a static site, nothing to build or install. One thing though — don't just double-click `index.html`, the offline stuff needs an actual server:
 
-\`\`\`bash
+```bash
 python3 -m http.server 8000
-\`\`\`
+```
 
 then go to `localhost:8000`.
 
 ## How it's laid out
 
-\`\`\`
+```
 index.html, privacy.html   the two pages
 manifest.json, sw.js       makes it installable + offline
 css/, fonts/, icons/       styling, self-hosted fonts, icons
@@ -40,7 +40,7 @@ js/
   textSearch.js            finds text, matches patterns
   main.js                  the glue — state, screens, all the UI wiring
   vendor/                  pdf.js and pdf-lib sitting locally, no CDN needed
-\`\`\`
+```
 
 ## Browsers
 
