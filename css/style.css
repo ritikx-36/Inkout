@@ -792,6 +792,10 @@ h1 {
   top: 4px;
   left: 4px;
   cursor: crosshair;
+  /* Claim finger gestures for drawing/moving/resizing redaction boxes.
+     Without this, the browser treats a touch-drag as a scroll/pan and
+     cancels the pointer stream mid-draw, so no box can be drawn on mobile. */
+  touch-action: none;
 }
 
 /* Loading: hide canvases, show spinner ring */
@@ -1166,10 +1170,14 @@ h1 {
   .upload-panel, .export-panel { padding: 28px 22px; }
 
   .toolbar {
-    gap: 8px;
+    gap: 6px 8px;
     padding: 8px 12px;
     row-gap: 8px;
+    justify-content: center;
   }
+
+  /* Dividers add height once groups wrap onto multiple rows — drop them */
+  .toolbar-divider { display: none; }
 
   /* Pager full-width, centered, on its own row above other groups */
   .toolbar-group--pager {
@@ -1179,6 +1187,10 @@ h1 {
     border-bottom: 1px solid var(--border);
     padding-bottom: 8px;
   }
+
+  /* Slightly larger touch targets for finger taps */
+  .toolbar .tool-btn { padding: 8px 12px; }
+  .toolbar .tool-btn--icon { padding: 8px 11px; }
 
   .canvas-meta { flex-direction: column; align-items: flex-start; gap: 3px; }
 
