@@ -733,6 +733,21 @@ h1 {
   color: var(--surface);
 }
 
+/* Toggle variant — draw-mode pencil. Filled accent when active. */
+.tool-btn--toggle.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--surface);
+}
+
+.tool-btn--toggle.is-active:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--surface);
+}
+
+.tool-btn--toggle .icon-pencil { display: block; }
+
 /* --------------------------------------------------------------------------
    Export progress bar (absolute strip at bottom of toolbar)
    -------------------------------------------------------------------------- */
@@ -792,9 +807,15 @@ h1 {
   top: 4px;
   left: 4px;
   cursor: crosshair;
-  /* Claim finger gestures for drawing/moving/resizing redaction boxes.
-     Without this, the browser treats a touch-drag as a scroll/pan and
-     cancels the pointer stream mid-draw, so no box can be drawn on mobile. */
+  /* Default: let finger gestures scroll/pan the PDF (mobile). Drawing with a
+     mouse/pen still works because pointer events fire regardless of this. */
+  touch-action: pan-x pan-y;
+}
+
+/* Draw mode on: claim finger gestures for the redaction tool so a touch-drag
+   draws/moves/resizes a box instead of scrolling. Toggled by the pencil
+   button (#btn-draw-mode) via a class on <body>. */
+body.is-draw-mode #overlay-canvas {
   touch-action: none;
 }
 

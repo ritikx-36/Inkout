@@ -1143,6 +1143,47 @@
   document.getElementById('btn-fullscreen').addEventListener('click', toggleFullscreen);
 
   /* ==========================================================================
+     Draw mode (pencil) — mobile scroll/draw toggle
+
+     Like the pencil in Google Drive's PDF viewer: when off, finger drags
+     scroll the document; when on, they draw redaction boxes (scrolling is
+     locked). A mouse/pen always draws, so this only changes touch behaviour.
+     Defaults off on touch devices (so the PDF scrolls first) and on
+     everywhere else.
+     ========================================================================== */
+  const DrawMode = (function () {
+    const btn = document.getElementById('btn-draw-mode');
+    // Coarse pointer with no hover ≈ phone/tablet. Start in scroll mode there.
+    const isTouchFirst =
+      window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    let _on = !isTouchFirst;
+
+    function apply() {
+      redactionTool.setDrawEnabled(_on);
+      document.body.classList.toggle('is-draw-mode', _on);
+      if (btn) {
+        btn.classList.toggle('is-active', _on);
+        btn.setAttribute('aria-pressed', String(_on));
+        btn.setAttribute(
+          'title',
+          _on ? 'Draw mode on — drag to redact. Tap to allow scrolling.'
+              : 'Draw mode off — drag to scroll. Tap to redact by drawing.'
+        );
+      }
+    }
+
+    function toggle() {
+      _on = !_on;
+      apply();
+      Toast.info(_on ? 'Draw mode on — drag to redact' : 'Draw mode off — drag to scroll');
+    }
+
+    if (btn) btn.addEventListener('click', toggle);
+    apply();
+    return { toggle, isOn: () => _on };
+  })();
+
+  /* ==========================================================================
      Edit toolbar buttons
      ========================================================================== */
   document.getElementById('btn-undo').addEventListener('click', () => {

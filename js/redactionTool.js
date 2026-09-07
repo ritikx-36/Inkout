@@ -25,6 +25,11 @@ window.redactionTool = (function () {
   let _activeHandle = null; // 'nw'|'n'|'ne'|'e'|'se'|'s'|'sw'|'w'
   let _touchMode    = false; // true when last pointer was touch (expands hit area)
 
+  // Draw-mode gate (mobile). When false, touch drags fall through to the
+  // browser so the PDF scrolls/pans — like the pencil toggle in Google Drive.
+  // Mouse/pen always draw regardless, so desktop behaviour is unchanged.
+  let _drawEnabled  = true;
+
   // Drag origin — snapshot of the start point + original box at drag start
   let _dragOrigin = null; // { pt: {x,y}, box: {x,y,width,height} }
 
@@ -212,6 +217,11 @@ window.redactionTool = (function () {
 
   function _onPointerDown(e) {
     if (e.button !== 0) return;
+
+    // Touch with draw mode off: don't intercept — let the gesture scroll/pan
+    // the PDF. Mouse and pen always draw so desktop is unaffected.
+    if (e.pointerType === 'touch' && !_drawEnabled) return;
+
     e.preventDefault();
     _canvas.setPointerCapture(e.pointerId);
     _touchMode = (e.pointerType === 'touch');
@@ -551,5 +561,22 @@ window.redactionTool = (function () {
     _paint();
   }
 
-  return { init, redrawOverlay, undo, redo, clearPage, deleteSelected, deselect, nudge, addMatchBoxes };
+  /**
+   * Enable or disable drawing via touch. When disabled, finger drags fall
+   * through so the PDF scrolls; mouse/pen drawing is never affected.
+   * @param {boolean} on
+   */
+  function setDrawEnabled(on) {
+    _drawEnabled = !!on;
+    // Cancel any in-progress touch interaction when turning drawing off.
+    if (!_drawEnabled && (_mode === 'drawing')) {
+      _mode = _selectedIdx >= 0 ? 'selected' : 'idle';
+      _paint();
+    }
+  }
+
+  /** @returns {boolean} whether touch drawing is currently enabled */
+  function isDrawEnabled() { return _drawEnabled; }
+
+  return { init, redrawOverlay, undo, redo, clearPage, deleteSelected, deselect, nudge, addMatchBoxes, setDrawEnabled, isDrawEnabled };
 })();
