@@ -9,7 +9,7 @@
 //
 // Bump CACHE_VERSION whenever any shipped file changes, so clients pick up
 // the new set instead of serving stale assets from a previous version.
-const CACHE_VERSION = 'inkout-v4';
+const CACHE_VERSION = 'inkout-v5';
 
 // Every file needed to run the app fully offline. Keep this in sync with
 // index.html / privacy.html's actual script and link tags.
